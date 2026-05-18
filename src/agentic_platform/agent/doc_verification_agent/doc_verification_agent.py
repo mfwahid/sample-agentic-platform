@@ -40,24 +40,28 @@ class DocVerificationAgent:
             }
         )
 
-        prompt: DocVerificationPrompt = DocVerificationPrompt()
+        self.prompt = DocVerificationPrompt()
+        self.tools = [
+            check_document_integrity,
+            check_document_quality,
+            check_document_clarity,
+            check_document_cleanliness,
+        ]
 
-        self.agent = Agent(
+    def _create_agent(self) -> Agent:
+        """Create a fresh Strands Agent instance to avoid state leakage between requests."""
+        return Agent(
             model=self.model,
-            system_prompt=prompt.system_prompt,
-            tools=[
-                check_document_integrity,
-                check_document_quality,
-                check_document_clarity,
-                check_document_cleanliness,
-            ]
+            system_prompt=self.prompt.system_prompt,
+            tools=self.tools,
         )
 
     def invoke(self, request: AgenticRequest) -> AgenticResponse:
         """Invoke the Strands agent synchronously."""
 
         text_content = request.message.get_text_content()
-        result = self.agent(text_content.text)
+        agent = self._create_agent()
+        result = agent(text_content.text)
 
         response_message = Message(
             role="assistant",
@@ -79,7 +83,8 @@ class DocVerificationAgent:
         text_content = request.message.get_text_content()
 
         try:
-            async for event in self.agent.stream_async(text_content.text):
+            agent = self._create_agent()
+            async for event in agent.stream_async(text_content.text):
                 platform_events = converter.convert_chunks_to_events(event)
 
                 for platform_event in platform_events:
