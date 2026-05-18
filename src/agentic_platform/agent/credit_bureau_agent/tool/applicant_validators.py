@@ -49,9 +49,16 @@ def validate_age(date_of_birth: date, min_age: int = 18, max_age: int = 75) -> b
 
     Most Indian retail lenders require the applicant to be between 18
     and 75 years old at the time of application.
+
+    The age is computed as completed years on ``date.today()``, so an
+    applicant whose birthday has not yet occurred this year is counted
+    as one year younger.
     """
     today = date.today()
     age = today.year - date_of_birth.year
+    # Subtract a year if the applicant's birthday has not occurred yet this year.
+    if (today.month, today.day) < (date_of_birth.month, date_of_birth.day):
+        age -= 1
     return min_age <= age <= max_age
 
 
