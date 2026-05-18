@@ -1,0 +1,63 @@
+# Default values for credit-bureau-agent.
+# This is a YAML-formatted file.
+
+# Specify the namespace where this service will be deployed
+# Leave empty to use the namespace specified in the helm command
+namespace: "default"
+
+# Replica count for scaling
+replicaCount: 1
+
+image:
+  repository: "agentic-platform-credit-bureau-agent"
+  tag: latest
+  pullPolicy: Always
+
+nameOverride: "credit-bureau-agent"
+fullnameOverride: "credit-bureau-agent"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+env:
+  - name: PYTHONPATH
+    value: /app
+  - name: CONSENT_VERIFICATION_ENABLED
+    value: "true"
+  - name: AUDIT_LOG_ENABLED
+    value: "true"
+  - name: CREDIT_BUREAU_DEFAULT_BUREAUS
+    value: "CIBIL,EXPERIAN,CRIF_HIGH_MARK,EQUIFAX"
+
+# Resource allocation - slightly higher for multi-bureau parallel pulls
+resources:
+  requests:
+    cpu: 200m      # 0.2 CPU core
+    memory: 512Mi  # 512 megabytes
+  limits:
+    memory: 1Gi    # 1 gigabyte
+
+# Ingress configuration
+ingress:
+  enabled: true
+  path: "/credit-bureau"
+
+# Service account for permissions
+serviceAccount:
+  name: "credit-bureau-agent-sa"
+  create: true
+  irsaConfigKey: "AGENT_ROLE_ARN"
+
+# IRSA role configuration
+irsaConfigKey: "AGENT_ROLE_ARN"
+
+# Agent secret configuration
+agentSecret:
+  configKey: "AGENT_LITELLM_SECRET_ARN"
+
+# Default values if keys aren't found in central config
+configDefaults:
+  LITELLM_API_ENDPOINT: "http://litellm.default.svc.cluster.local:80"
+  MEMORY_GATEWAY_ENDPOINT: "http://memory-gateway.default.svc.cluster.local:80/api/memory-gateway"

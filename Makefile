@@ -32,7 +32,7 @@ help:
 	@echo "  make deploy-ac <name>              Build + deploy to AgentCore"
 	@echo ""
 	@echo "Available:"
-	@echo "  Agents:   agentic_chat, agentic_rag, jira_agent, langgraph_chat, strands_glue_athena"
+	@echo "  Agents:   agentic_chat, agentic_rag, credit_bureau_agent, jira_agent, langgraph_chat, strands_glue_athena"
 	@echo "  MCP:      bedrock_kb_mcp_server"
 	@echo "  Services: memory_gateway, retrieval_gateway"
 	@echo ""
