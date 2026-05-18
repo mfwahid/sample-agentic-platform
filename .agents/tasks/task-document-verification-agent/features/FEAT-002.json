@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Add unit tests for the document verification agent following the project's test patterns. Tests should cover the agent, controller, tools, and server endpoints with proper mocking of external dependencies.",
+  "status": "in_progress",
+  "steps": [
+    "Create tests/unit/agent/doc_verification_agent/__init__.py (empty file)",
+    "Create tests/unit/agent/doc_verification_agent/test_doc_verification_agent.py - Test the DocVerificationAgent class. Mock the LLMGatewayClient.get_client_info() to return fake LiteLLM config. Mock the Strands Agent/OpenAIModel to avoid actual LLM calls. Test: (1) agent initialization creates Strands agent with verification tools, (2) invoke() with a text request returns AgenticResponse with correct structure (role='assistant', session_id preserved, metadata contains agent_type), (3) invoke() passes text content to the Strands agent, (4) error handling when agent raises exception. Follow the pattern in tests/unit/agent/diy_agent/test_diy_agent.py.",
+    "Create tests/unit/agent/doc_verification_agent/test_doc_verification_controller.py - Test the controller module. Mock the agent instance. Test: (1) invoke() calls agent.invoke and returns the response, (2) invoke() raises ValueError when request.stream is True, (3) create_stream() yields events from agent.invoke_stream().",
+    "Create tests/unit/agent/doc_verification_agent/test_verification_tools.py - Test each verification tool function directly. Test: (1) check_document_integrity returns structured result with integrity findings, (2) check_document_quality returns quality assessment, (3) check_document_clarity returns clarity assessment, (4) check_document_cleanliness returns cleanliness assessment. Verify each tool handles empty input gracefully.",
+    "Create tests/unit/agent/doc_verification_agent/test_doc_verification_server.py - Use FastAPI TestClient. Mock the controller module. Test: (1) GET /health returns 200 with status healthy, (2) GET /ping returns 200, (3) POST /invocations with valid request body returns 200 and correct response structure, (4) POST /invoke works same as /invocations."
+  ],
+  "acceptance_criteria": [
+    "All test files exist under tests/unit/agent/doc_verification_agent/",
+    "Running 'uv run pytest tests/unit/agent/doc_verification_agent/ -v' passes all tests",
+    "Tests properly mock external dependencies (LLMGatewayClient, Strands Agent, boto3)",
+    "Tests verify the actual behavior of the code - they would fail if the implementation were reverted",
+    "Tests cover agent initialization, request processing, response structure, tool execution, and error handling"
+  ],
+  "verification": [
+    "Run 'uv run pytest tests/unit/agent/doc_verification_agent/ -v' and confirm all tests pass",
+    "Run 'uv run pytest tests/unit/ -v' and confirm no existing tests are broken"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
