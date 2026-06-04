@@ -1,0 +1,26 @@
+{
+  "project_type": "Python monorepo - agentic platform on AWS with FastAPI microservices",
+  "language": "Python 3.12",
+  "build_system": "uv (pyproject.toml + uv.lock). Uses `uv sync` and `uv run` for all commands.",
+  "test_framework": "pytest with autouse fixtures in tests/conftest.py that mock all DB/AWS/Redis dependencies",
+  "build_command": "cd /projects/sandbox/sample-agentic-platform && uv run ruff check src/",
+  "test_command": "cd /projects/sandbox/sample-agentic-platform && uv run pytest tests/unit/",
+  "verification_instructions": "1. Run `uv run ruff check src/` for linting. 2. Run `uv run pytest tests/unit/` for unit tests. 3. Run `make security` for gitleaks scan.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. Set pyenv local 3.12.13. 2. Run `uv sync` to install dependencies.",
+  "environment_constraints": "OPEN_INTERNET network mode. Python 3.12.13 via pyenv. No 3.12.8 available so use 3.12.13. uv is pre-installed.",
+  "contribution_requirements": "Run `make test` after code changes. Run `make security` after every commit. Follow existing patterns.",
+  "key_patterns": "Tools follow a pattern: Pydantic BaseModel for input + a function that takes that model and returns a string. Tools live in src/agentic_platform/tool/<tool_name>/<tool_name>_tool.py. The @tool_spec decorator from core/decorator/toolspec_decorator.py can optionally wrap tools. Tests mirror source structure under tests/unit/ with 1:1 file mapping. Tests use unittest.mock extensively. Root conftest.py auto-mocks DB/AWS/Redis.",
+  "relevant_files": [
+    "src/agentic_platform/tool/weather/weather_tool.py",
+    "src/agentic_platform/tool/calculator/calculator_tool.py",
+    "src/agentic_platform/tool/retrieval/retrieval_tool.py",
+    "src/agentic_platform/tool/__init__.py",
+    "src/agentic_platform/core/decorator/toolspec_decorator.py",
+    "src/agentic_platform/core/models/tool_models.py",
+    "tests/conftest.py",
+    "tests/unit/agent/diy_agent/test_diy_agent.py",
+    "pyproject.toml"
+  ],
+  "directory_structure": "src/agentic_platform/tool/ contains reusable tools (calculator, weather, retrieval). Each tool has its own directory with a <name>_tool.py file. Tests go in tests/unit/tool/<name>/test_<name>_tool.py."
+}

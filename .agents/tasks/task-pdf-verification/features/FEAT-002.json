@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Implement the PDF verification tool following the existing tool pattern in src/agentic_platform/tool/. The tool verifies PDF documents by checking: file structure validity (magic bytes, xref table, trailer), page count, metadata extraction, whether the PDF is encrypted, and basic integrity checks. It uses the pypdf library for PDF parsing. Includes unit tests following the project test conventions.",
+  "status": "completed",
+  "steps": [
+    "Add `pypdf>=4.0.0` to the project dependencies in pyproject.toml under the `dependencies` list",
+    "Run `uv sync` to install the new dependency",
+    "Create the tool directory: src/agentic_platform/tool/pdf_verification/",
+    "Create src/agentic_platform/tool/pdf_verification/__init__.py with a docstring",
+    "Create src/agentic_platform/tool/pdf_verification/pdf_verification_tool.py following the tool pattern from weather_tool.py and calculator_tool.py. The tool should: (a) Define a Pydantic BaseModel `PdfVerificationInput` with a field `file_path: str` (path to PDF file) and an optional `check_signatures: bool = False` field. (b) Define a Pydantic BaseModel `PdfVerificationResult` with fields: `is_valid: bool`, `page_count: int`, `is_encrypted: bool`, `metadata: dict`, `errors: list[str]`, `warnings: list[str]`. (c) Implement a function `verify_pdf(input_data: PdfVerificationInput) -> str` that: opens the file, validates PDF structure using pypdf, extracts page count and metadata, checks encryption status, collects any errors/warnings, and returns a JSON-serialized PdfVerificationResult string.",
+    "Create the test directory: tests/unit/tool/pdf_verification/",
+    "Create tests/unit/tool/__init__.py and tests/unit/tool/pdf_verification/__init__.py",
+    "Create tests/unit/tool/pdf_verification/test_pdf_verification_tool.py with comprehensive tests: (a) Test verify_pdf with a valid PDF (create a simple valid PDF in a temp file using pypdf's PdfWriter). (b) Test verify_pdf with a non-existent file path returns is_valid=False with appropriate error. (c) Test verify_pdf with a corrupt/invalid file returns is_valid=False. (d) Test verify_pdf extracts metadata correctly from a PDF with metadata. (e) Test verify_pdf detects encrypted PDFs. (f) Test the PdfVerificationInput and PdfVerificationResult models validate correctly.",
+    "Run `uv run pytest tests/unit/tool/pdf_verification/` to confirm new tests pass",
+    "Run `uv run pytest tests/unit/` to confirm all tests still pass",
+    "Run `uv run ruff check src/agentic_platform/tool/pdf_verification/` to confirm linting passes"
+  ],
+  "acceptance_criteria": [
+    "src/agentic_platform/tool/pdf_verification/pdf_verification_tool.py exists and follows the project tool pattern",
+    "PdfVerificationInput Pydantic model accepts file_path (str) and check_signatures (bool, default False)",
+    "PdfVerificationResult Pydantic model captures is_valid, page_count, is_encrypted, metadata, errors, warnings",
+    "verify_pdf function handles valid PDFs, invalid files, missing files, and encrypted PDFs gracefully",
+    "All unit tests in tests/unit/tool/pdf_verification/test_pdf_verification_tool.py pass",
+    "All existing unit tests continue to pass",
+    "Linting passes with no errors"
+  ],
+  "verification": [
+    "Run `uv run pytest tests/unit/tool/pdf_verification/ -v` and confirm all tests pass",
+    "Run `uv run pytest tests/unit/` and confirm all tests pass",
+    "Run `uv run ruff check src/` and confirm no linting errors"
+  ],
+  "blocked_reason": null,
+  "findings": "Implementation complete. All 10 new tests pass. Linting passes cleanly. The same 9 pre-existing test failures (4 in test_litellm_gateway_client.py, 5 in test_memory_client.py) remain unchanged. pypdf was already resolved in the lockfile (version 5.6.0 installed)."
+}
