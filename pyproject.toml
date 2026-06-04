@@ -48,6 +48,7 @@ dependencies = [
     "langchain-litellm>=0.2.2",
     "bedrock-agentcore>=1.0.3",
     "nova-act>=0.1.0",
+    "pypdf>=4.0.0",
     "labs-common",
 ]
 
