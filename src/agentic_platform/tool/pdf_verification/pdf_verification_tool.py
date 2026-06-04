@@ -7,7 +7,6 @@ from pypdf.errors import PdfReadError
 
 class PdfVerificationInput(BaseModel):
     file_path: str
-    check_signatures: bool = False
 
 
 class PdfVerificationResult(BaseModel):
@@ -30,6 +29,32 @@ def verify_pdf(input_data: PdfVerificationInput) -> str:
 
     file_path = input_data.file_path
 
+    # Basic path validation: reject path traversal sequences
+    if ".." in file_path:
+        errors.append("Invalid file path: path traversal is not allowed")
+        result = PdfVerificationResult(
+            is_valid=False,
+            page_count=page_count,
+            is_encrypted=is_encrypted,
+            metadata=metadata,
+            errors=errors,
+            warnings=warnings,
+        )
+        return result.model_dump_json()
+
+    # Restrict to .pdf extension
+    if not file_path.lower().endswith(".pdf"):
+        errors.append("Invalid file path: only .pdf files are allowed")
+        result = PdfVerificationResult(
+            is_valid=False,
+            page_count=page_count,
+            is_encrypted=is_encrypted,
+            metadata=metadata,
+            errors=errors,
+            warnings=warnings,
+        )
+        return result.model_dump_json()
+
     if not os.path.exists(file_path):
         errors.append(f"File not found: {file_path}")
         result = PdfVerificationResult(
@@ -50,11 +75,22 @@ def verify_pdf(input_data: PdfVerificationInput) -> str:
         if is_encrypted:
             warnings.append("PDF is encrypted")
             try:
-                reader.decrypt("")
+                decrypt_result = reader.decrypt("")
+                if decrypt_result == 0:
+                    errors.append("Cannot decrypt PDF without password")
+                    result = PdfVerificationResult(
+                        is_valid=False,
+                        page_count=0,
+                        is_encrypted=True,
+                        metadata=metadata,
+                        errors=errors,
+                        warnings=warnings,
+                    )
+                    return result.model_dump_json()
             except Exception:
                 errors.append("Cannot decrypt PDF without password")
                 result = PdfVerificationResult(
-                    is_valid=True,
+                    is_valid=False,
                     page_count=0,
                     is_encrypted=True,
                     metadata=metadata,

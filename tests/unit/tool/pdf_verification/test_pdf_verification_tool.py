@@ -80,14 +80,6 @@ class TestPdfVerificationInput:
     def test_valid_input(self):
         input_data = PdfVerificationInput(file_path="/some/path.pdf")
         assert input_data.file_path == "/some/path.pdf"
-        assert input_data.check_signatures is False
-
-    def test_input_with_check_signatures(self):
-        input_data = PdfVerificationInput(
-            file_path="/some/path.pdf", check_signatures=True
-        )
-        assert input_data.file_path == "/some/path.pdf"
-        assert input_data.check_signatures is True
 
 
 class TestPdfVerificationResult:
@@ -167,7 +159,25 @@ class TestVerifyPdf:
         result = json.loads(result_str)
 
         assert result["is_encrypted"] is True
+        assert result["is_valid"] is False
         assert any("encrypted" in w.lower() for w in result["warnings"])
+        assert any("Cannot decrypt" in e for e in result["errors"])
+
+    def test_path_traversal_rejected(self):
+        input_data = PdfVerificationInput(file_path="../../etc/secrets.pdf")
+        result_str = verify_pdf(input_data)
+        result = json.loads(result_str)
+
+        assert result["is_valid"] is False
+        assert any("path traversal" in e for e in result["errors"])
+
+    def test_non_pdf_extension_rejected(self):
+        input_data = PdfVerificationInput(file_path="/some/path/file.txt")
+        result_str = verify_pdf(input_data)
+        result = json.loads(result_str)
+
+        assert result["is_valid"] is False
+        assert any(".pdf" in e for e in result["errors"])
 
     def test_returns_json_string(self, valid_pdf_path):
         input_data = PdfVerificationInput(file_path=valid_pdf_path)
