@@ -3,7 +3,7 @@ name = "agentic-program-technical-assets"
 version = "0.1.0"
 description = "Technical assets for the Agentic Program. This is a top level pyproject to make development easier"
 readme = "README.md"
-requires-python = "==3.12.8"
+requires-python = ">=3.12.8"
 # Keep only truly core dependencies here that every part of your project needs
 dependencies = [
     "boto3>=1.37.13",
@@ -48,6 +48,7 @@ dependencies = [
     "langchain-litellm>=0.2.2",
     "bedrock-agentcore>=1.0.3",
     "nova-act>=0.1.0",
+    "pypdf>=4.0.0",
     "labs-common",
 ]
 
